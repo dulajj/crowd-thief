@@ -1,0 +1,10 @@
+{
+  "name": "crowd-thief",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Crowd Thief: serves the game and relays messages between players in a room",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
