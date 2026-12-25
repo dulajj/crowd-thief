@@ -838,7 +838,7 @@ function poster(){
   const x=w*(me+.5)/n/z+15,y=(h-13)/z-16;glow(x,y,16,16,'#9ff5ee','cc');poly([x-7,y-2,x-4,y-6,x+4,y-6,x+7,y-2,x,y+7],'#0fb5ae');poly([x-4,y-6,x+4,y-6,x+2,y-2,x-2,y-2],'#d6fffb');
   g=keep;
 }
-function arrow(p,c='#ffd447'){const y=p.y-68+(calm?0:Math.sin(clock*6)*3);g.fillStyle=c;g.strokeStyle='#2a0a16';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(p.x-10,y-10);g.lineTo(p.x+10,y-10);g.lineTo(p.x,y+4);g.closePath();g.stroke();g.fill()}
+function arrow(p,c='#ffd447'){const y=p.y-68+(calm?0:Math.sin(clock*6)*3);g.lineJoin='round';g.beginPath();g.moveTo(p.x-14,y-17);g.lineTo(p.x+14,y-17);g.lineTo(p.x,y+3);g.closePath();g.strokeStyle='#ffffff';g.lineWidth=9;g.stroke();g.strokeStyle='#2a0a16';g.lineWidth=4.5;g.stroke();g.fillStyle=c;g.fill()}
 let shake=0,kick=false,wasLives=3,taps=[];
 function draw(z=0){
   if(lives<wasLives&&phase!='peek'&&!calm)shake=.4;if(kick){kick=false;if(!calm)shake=.4}wasLives=lives;shake=Math.max(0,shake-.016);
