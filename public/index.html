@@ -2,6 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Crowd Thief</title>
 <meta name="claude:search" content="Crowd Thief is a hidden-in-plain-sight browser game set in a pink, softly lit museum full of identical people in bowler hats. Play the thief and steal gems while blending in, play the detective and spot the thief, or play friends on one screen or with a room code: two in a duel, three to six in party mode. Three places: a museum, a train station and a wedding. Works with touch, mouse and keyboard. A social stealth and deduction party game.">
+<meta name="description" content="Hide in a crowd of identical people and steal the gems, or find the thief. A free party game for 1 to 6 players, right in your browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="Crowd Thief"><meta property="og:description" content="Everyone looks the same. One is a thief. Play free with 1 to 6 players in your browser.">
+<meta property="og:url" content="https://crowd-thief.ranathungedulaj62.workers.dev/"><meta property="og:image" content="https://crowd-thief.ranathungedulaj62.workers.dev/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -893,7 +896,7 @@ $('eRe').onclick=replay;$('eMenu').onclick=$('quit').onclick=menu;
 for(const w of document.querySelectorAll('.where'))for(const k in PLACES){const b=document.createElement('button');b.type='button';b.dataset.p=k;b.textContent=PLACES[k].name;b.onclick=()=>{choose(k,1);if(mode=='demo')setupKeep()};w.append(b)}
 function choose(k,keep){setPlace(k);if(keep){save.place=place;store()}for(const b of document.querySelectorAll('.where button'))b.setAttribute('aria-pressed',b.dataset.p==place)}
 function setupKeep(){const open=['menu','lobby'].filter(i=>!$(i).hidden);setup('demo');for(const i of open)$(i).hidden=false}
-const openLobby=()=>{$('lName').value=save.name;lobby(HELLO)};
+const openLobby=()=>{$('lMake').hidden=false;$('lName').value=save.name;lobby(HELLO)};
 $('mNet').onclick=openLobby;$('lBack').onclick=()=>menu();$('lStart').onclick=()=>{if(net&&net.host&&net.seats.length>1)netStart()};
 $('lCopy').onclick=async()=>{const u=location.origin+location.pathname+'?r='+net.code;try{if(navigator.share&&touch)await navigator.share({title:'Crowd Thief',text:'Join my game',url:u});else{await navigator.clipboard.writeText(u);$('lP').textContent='Link copied. Paste it to your friends.'}}catch(e){if(!e||e.name!='AbortError')$('lP').textContent=u}};
 $('lMake').onclick=()=>enter(true,[...Array(4)].map(()=>pick([...'ABCDEFGHJKLMNPRSTUVWXYZ'])).join(''));
@@ -903,6 +906,6 @@ const mt=()=>$('mute').textContent=save.mute?'Sound off':save.quiet?'Music off':
 $('mute').onclick=()=>{if(save.mute)save.mute=save.quiet=false;else if(save.quiet)save.mute=true;else save.quiet=true;store();mt();wake()};mt();
 const ro=new ResizeObserver(size);ro.observe($('stage'));
 menu();requestAnimationFrame(frame);
-if(window.CROWD_LIVE){const c=(new URLSearchParams(location.search).get('r')||'').toUpperCase();if(/^[A-Z]{4}$/.test(c)){openLobby();$('codeIn').value=c;$('lP').textContent='You are invited. Type your name, then tap Join.';if(save.name)enter(false,c)}}
+if(window.CROWD_LIVE){const c=(new URLSearchParams(location.search).get('r')||'').toUpperCase();if(/^[A-Z]{4}$/.test(c)){openLobby();$('codeIn').value=c;$('lMake').hidden=true;$('lT').textContent='You are invited';$('lP').textContent='Type your name, then tap Join.';if(save.name)enter(false,c)}}
 }
 </script></body></html>
