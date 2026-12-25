@@ -437,6 +437,7 @@ function ownServer(){
   return{join:name=>new Promise((ok,no)=>{
     const key=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join(''),ps=new Map();
     let ws,id=null,mine={},hs=[],ended=false,tries=0,timer=0;
+    setInterval(()=>{if(!ended&&ws&&ws.readyState==1)ws.send('h')},10000); // still here
     const list=()=>[...ps].map(([k,v])=>({peer:k,sameTab:k===id,presence:v})),fire=()=>{const l=list();hs.forEach(h=>h({peers:l}))};
     const push=()=>{timer=0;if(ws&&ws.readyState==1&&id&&ws.bufferedAmount<20000)ws.send('p'+JSON.stringify(mine));else if(!ended&&!timer)timer=setTimeout(push,120)};
     const open=()=>{

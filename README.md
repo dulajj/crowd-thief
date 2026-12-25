@@ -12,7 +12,16 @@ Needs Node 18 or newer.
 
 Open http://localhost:3000. To test with phones on the same Wi-Fi, open http://YOUR-COMPUTER-IP:3000 on each one.
 
-## Put it online
+## Put it online for free (Cloudflare)
+
+`worker/index.js` is the same relay for Cloudflare Workers, with one Durable Object per room. `wrangler.jsonc` holds the settings.
+
+1. In the Cloudflare dashboard open **Workers & Pages > Create application > Import a repository**.
+2. Pick this repository, keep the settings as they are and deploy.
+
+Every push to `main` then updates the live game.
+
+## Put it online on your own server
 
 You need a server with Node, a domain pointing at it, and HTTPS.
 
@@ -65,8 +74,6 @@ Reload nginx, then add HTTPS:
     sudo certbot --nginx -d play.example.com
 
 **4. Check it:** https://play.example.com/health should answer `{"ok":true,...}`.
-
-**Free option:** `render.yaml` holds the settings for Render. Open https://render.com/deploy?repo=YOUR-REPOSITORY-URL, sign in and press Apply.
 
 A `Dockerfile` is included if you would rather use a container host.
 
