@@ -19,7 +19,9 @@ const RATE = 45;           // messages a second per player, with a burst of twic
 /* ---- the page, compressed once at start ---- */
 const html = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8')
   .replace('<head>', '<head><script>window.CROWD_LIVE=1</script>');
-const share = fs.readFileSync(path.join(__dirname, 'public', 'share.jpg'));
+const TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
+const files = new Map(fs.readdirSync(path.join(__dirname, 'public')).filter(f => TYPES[path.extname(f)])
+  .map(f => ['/' + f, { type: TYPES[path.extname(f)], body: fs.readFileSync(path.join(__dirname, 'public', f)) }]));
 const plain = Buffer.from(html);
 const gzip = zlib.gzipSync(plain, { level: 9 });
 const etag = '"' + crypto.createHash('sha1').update(plain).digest('hex').slice(0, 16) + '"';
@@ -30,7 +32,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     return res.end(JSON.stringify({ ok: true, rooms: rooms.size, players: wss.clients.size }));
   }
-  if (url === '/share.jpg') { res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'max-age=86400' }); return res.end(share); }
+  const file = files.get(url);
+  if (file) { res.writeHead(200, { 'content-type': file.type, 'cache-control': url === '/sw.js' ? 'no-cache' : 'max-age=86400' }); return res.end(file.body); }
   if (url !== '/' && url !== '/index.html') { res.writeHead(404); return res.end('Not found'); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   const head = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag, vary: 'accept-encoding', 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin' };

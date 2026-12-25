@@ -5,6 +5,7 @@
 <meta name="description" content="Hide in a crowd of identical people and steal the gems, or find the thief. A free party game for 1 to 6 players, right in your browser.">
 <meta property="og:type" content="website"><meta property="og:title" content="Crowd Thief"><meta property="og:description" content="Everyone looks the same. One is a thief. Play free with 1 to 6 players in your browser.">
 <meta property="og:url" content="https://crowd-thief.nutjobz.workers.dev/"><meta property="og:image" content="https://crowd-thief.nutjobz.workers.dev/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#4a0d22"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-title" content="Crowd Thief">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +56,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .who{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px}.who li{display:flex;gap:10px;align-items:center;font-weight:700;padding:7px 12px;border-radius:8px;background:#f6bcc655}
 .who li::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--ink);flex:none}.who span{flex:1;overflow-wrap:anywhere}.who small{font-size:14px;font-weight:500}
 #eA{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:5px;font-size:14px;line-height:1.35}#eA li{padding:7px 12px;border-radius:8px;background:#ffe9a8;box-shadow:inset 4px 0 0 #e3b04b}#eA b{font:400 17px/1.2 "Abril Fatface",Georgia,serif;display:block}
-#menu #mPrac{background:#ffd447;color:var(--ink);min-height:44px;font-size:15px}#menu #mThief{background:var(--wall);color:var(--cream)}
+#menu #mDay{background:var(--gem);color:var(--ink)}#menu #mPrac{background:#ffd447;color:var(--ink);min-height:44px;font-size:15px}#menu #mPrac.done{background:#fff;box-shadow:inset 0 0 0 2px #6b173440;order:9}#menu #mApp{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #6b173440;min-height:44px;font-size:15px;order:10}
+#menu .card{display:flex;flex-direction:column}#menu .card>*{flex:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.two button{margin:0;padding:10px 12px;min-height:88px;vertical-align:top}#day button{text-align:center}#dP,#eP{white-space:pre-line;-webkit-user-select:text;user-select:text}#menu #mThief{background:var(--wall);color:var(--cream)}
 .fits button{font-size:13px!important}.where+.fits{margin-top:-6px}
 .where{display:flex;gap:6px;margin:0 0 12px}.card .where button{flex:1 1 0;width:auto;margin:0;padding:6px 4px;text-align:center;font-size:14px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px #6b173440}.card .where button[aria-pressed=true]{background:#ffd447;box-shadow:inset 0 0 0 2px var(--ink)}
 #join button{width:auto;min-height:48px;margin:0;background:var(--wall);color:var(--cream)}
@@ -75,11 +77,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <div class="veil" id="menu"><div class="card"><canvas id="art" aria-hidden="true"></canvas><h1>Crowd Thief</h1><p>Everyone looks the same. One of them is stealing the gems.</p>
 <div class="where" role="group" aria-label="Place"></div>
 <div class="where fits" role="group" aria-label="Outfits"></div>
+<button id="mDay">Today's heist<small id="sDay"></small></button>
 <button id="mPrac">New here? Practise for 20 seconds</button>
-<button id="mThief">Be the thief<small id="sThief"></small></button>
-<button id="mDet">Be the detective<small id="sDet"></small></button>
+<div class="two"><button id="mThief">Be the thief<small id="sThief"></small></button><button id="mDet">Be the detective<small id="sDet"></small></button></div>
 <button id="mDuo">Two players, one screen<small>One steals, one hunts, then you swap.</small></button>
-<button id="mNet">Play with friends<small>2 to 6 players, each on their own device.</small></button></div></div>
+<button id="mNet">Play with friends<small>2 to 6 players, each on their own device.</small></button>
+<button id="mApp" hidden>Put the game on your home screen</button></div></div>
+<div class="veil" id="day" hidden><div class="card"><h2 id="dT"></h2><p id="dP"></p><button id="dGo"></button><button id="dBack">Menu</button></div></div>
 <div class="veil" id="lobby" hidden><div class="card"><h2 id="lT">Play with friends</h2><p id="lP" role="status"></p>
 <div id="pickRoom"><label for="lName">Your name<input id="lName" maxlength="12" autocomplete="nickname"></label><button id="lMake">Make a room</button><form id="join"><label for="codeIn">Or type a friend's code<input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button id="lJoin">Join</button></form></div>
 <div id="inRoom" hidden><div id="code"></div><ul class="who" id="lList"></ul><div class="where" id="lPlace" role="group" aria-label="Place"></div><div class="where fits" id="lFit" role="group" aria-label="Outfits"></div><button id="lStart">Start</button><button id="lCopy" hidden>Copy the join link</button></div>
@@ -95,8 +99,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 const $=i=>document.getElementById(i),cv=$('c'),TAU=Math.PI*2;let g=cv.getContext('2d');
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],hyp=Math.hypot;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
-const NEED=5,SPEED=62,D=[...Array(8)].map((_,i)=>[Math.cos(i*TAU/8),Math.sin(i*TAU/8)]);
-let save={thief:1,det:1,mute:false,quiet:false,place:'museum',name:'',outfit:'usual',prac:false};
+let NEED=5;const SPEED=62,D=[...Array(8)].map((_,i)=>[Math.cos(i*TAU/8),Math.sin(i*TAU/8)]);
+let save={thief:1,det:1,mute:false,quiet:false,place:'museum',name:'',outfit:'usual',prac:false,daily:null};
 try{Object.assign(save,JSON.parse(localStorage.getItem('crowd-thief')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('crowd-thief',JSON.stringify(save))}catch(e){}};
 
@@ -324,7 +328,7 @@ function bot2(p,dt){
   bot(p,dt);
 }
 function steal(c,p){
-  c.real=false;c.took=true;if(human(p))stat(p).gems++;if(pt)p.hu.gems++;else taken++;
+  c.real=false;c.took=true;if(human(p))stat(p).gems++;if(pt)p.hu.gems++;else taken++;if(daily){logDay('q');c.back=R(BACK[0],BACK[1]);heat()}
   if(mode=='thief')return notice(c);
   c.due=mode=='det'?R(1.6,2.9)+Math.min(1.2,lvl*.1):R(DELAY[0],DELAY[1]);c.by=p;c.tr=[[p.x,p.y]];
   if(solo()&&p==me){sfx.pocket();if(pt||taken<NEED)say('Got it. Move! They will notice in a moment.',2)}
@@ -503,11 +507,47 @@ function guard(q,dt){
   if(Math.abs(a)<.8){const s=(q.alert?95:58)*dt;q.x+=x/l*s;q.y+=y/l*s;q.ph+=dt*11;q.d=0;solid(q,dt,[x/l,y/l])}
 }
 
+/* today's heist: the date seeds the round, so everyone begins with the same crowd and gems, and gets one go */
+let daily=null;
+const DAY=60,BACK=[8,12],MORE=3,GROW=9;
+/* every theft puts the inspectors more on edge */
+function heat(){
+  for(const q of guards)q.r=Math.min(330,q.r+GROW);
+  if(taken%MORE==0&&guards.length<5){guards.push({...guards[0],x:me.x<W/2?W-60:60,y:165,wait:.6,alert:0,tx:undefined,ty:undefined,ph:0});say('Another inspector is here!',2.5);sfx.warn()}
+}
+const dayNo=()=>{const d=new Date;return Math.max(1,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,25))/864e5)+1)};
+const today=q=>!!q&&q.n==dayNo(),streak=()=>{const q=save.daily;return q&&q.n>=dayNo()-1?q.k:0};
+const seeded=n=>{let a=n*2654435761>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const plan=n=>({place:Object.keys(PLACES)[n%4],fit:Object.keys(OUTFITS)[n%5],lvl:3+Math.floor(seeded(n+999)()*4)});
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const gems=n=>n==1?'1 gem':n+' gems';
+const headline=q=>q.e=='t'?'You got away':q.e=='c'?`Caught at ${mmss(q.t)}`:`Left at ${mmss(q.t)}`;
+const tally=q=>{const d=new Date,m=Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/6e4);return `You took ${gems(q.g)}.${q.k>1?` ${q.k} days in a row.`:''}\nNext heist in ${m>59?Math.floor(m/60)+' h ':''}${m%60} min.`};
+function logDay(e){const q=save.daily;q.g=taken;q.t=Math.min(DAY,DAY-left);q.e=e;store()}
+function dayText(){const q=save.daily,k=streak();$('sDay').textContent=today(q)?`Done: ${gems(q.g)}. A new one comes at midnight.`:`The same start for everyone. One try.${k?` ${k}-day streak.`:''}`}
+function dayCard(){
+  const q=save.daily,n=dayNo(),P=plan(n);$('day').hidden=false;
+  if(today(q)){$('dT').textContent=headline(q);$('dP').textContent=tally(q);$('dGo').textContent='Share my result'}
+  else{$('dT').textContent=`Heist #${n}`;$('dP').textContent=`${PLACES[P.place].name}. ${P.lvl<6?'Two':'Three'} inspectors. ${DAY} seconds.\nTake as many gems as you can. They come back, but more inspectors arrive. You get one try, and leaving counts.`;$('dGo').textContent='Start my one try'}
+}
+function startDay(){
+  const n=dayNo(),P=plan(n),k=streak();if(today(save.daily))return dayCard();
+  prac=null;daily={n};save.daily={n,g:0,t:0,e:'q',k:k+1};store();setPlace(P.place);dress(P.fit);
+  const real=Math.random;Math.random=seeded(n);try{setup('thief',P.lvl,true)}finally{Math.random=real}
+  left=DAY;hud();intro=calm?0:1.15;tune([392,523,659]);say('Take as many gems as you can. Stay out of the light.',4);
+}
+function dayShare(q){return `Crowd Thief #${q.n} (${PLACES[plan(q.n).place].name})\n${'💎'.repeat(q.g)||'No gems'}${q.g>3?` ${q.g}`:''}\n${{t:'Got away 🏃',c:`Caught at ${mmss(q.t)} 🚨`,q:`Left at ${mmss(q.t)}`}[q.e]}${q.k>1?`\n🔥 ${q.k} days in a row`:''}\n${window.CROWD_LIVE?location.origin:'https://crowd-thief.nutjobz.workers.dev'}`}
+async function share(b,out){
+  const t=dayShare(save.daily);
+  try{if(navigator.share&&touch)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);b.textContent='Copied. Paste it to your friends'}}
+  catch(e){if(!e||e.name!='AbortError')out.textContent=t}
+}
+
 /* practice: steal one gem, then spot one thief */
 let prac=null;
 const PC=()=>cases[W>700?6:5];
 function practice(){
-  setup('thief',1);prac={s:0,t:0};guards=[];left=0;intro=0;const c=PC();
+  daily=null;  setup('thief',1);prac={s:0,t:0};guards=[];left=0;intro=0;const c=PC();
   crowd=crowd.slice(0,14);if(!crowd.includes(me))crowd[0]=me;crowd.forEach(p=>{if(p!=me&&hyp(p.x-c.x,p.y-c.y)<110){p.x=c.x+(p.x<c.x?-150:150);p.legs=[]}});me.x=c.x-(W>700?190:150);me.y=c.y+(W>700?30:75);
   tell2(0);tools();hud();
 }
@@ -534,7 +574,7 @@ function pracDraw(){
 
 /* rounds */
 function setup(m,n=1,shape){
-  mode=m;lvl=n;const s=$('stage');const port=shape??s.clientHeight>s.clientWidth*1.05;W=port?600:960;H=port?860:600;
+  mode=m;lvl=n;NEED=daily?99:5;const s=$('stage');const port=shape??s.clientHeight>s.clientWidth*1.05;W=port?600:960;H=port?860:600;
   cases=(port?PORT:LAND).map(([x,y])=>({x,y,gem:true,real:true,due:0,fake:0}));
   trick=frz=true;st=blank();sd=blank();prints=[];noticed=0;cap=null;caps=[];smoke=rp=null;alarm=freeze=cool=recT=0;rec=[];aiAt=m=='det'&&n>2?R(15,45):1e9;
   const count=m=='det'?Math.min(40,14+n*4):m=='thief'?Math.max(12,24-n):28;
@@ -545,17 +585,17 @@ function setup(m,n=1,shape){
   if(m=='thief'){me.x=W/2;me.y=H-60;const k=n<3?1:n<6?2:3;
     for(let i=0;i<k;i++)guards.push({x:W*(i+1)/(k+1),y:165,a:Math.PI/2,base:Math.PI/2,sw:0,wait:1.5,r:Math.min(270,190+n*10),ph:0,look:0})}
   ev=null;evAt=R(8,12);
-  phase='play';for(const i of['menu','ready','end','lobby'])$(i).hidden=true;$('say').hidden=true;
+  phase='play';for(const i of['menu','day','ready','end','lobby'])$(i).hidden=true;$('say').hidden=true;
   $('pad').hidden=!(m=='duo'&&touch);
   hud();tools();size();
 }
 function start(m,n){
-  prac=null;  setup(m,n);intro=calm?0:1.15;tune([392,523,659]);
+  prac=daily=null;setup(m,n);intro=calm?0:1.15;tune([392,523,659]);
   if(m=='thief')say(n==1?'You have the arrow. Stand still beside a gem to take it, and stay out of the light.':n==3?'A second inspector is on duty.':`Level ${n}. Take ${NEED} gems.`,5);
   if(m=='det')say(n==1?'A theft is noticed a moment late. Follow the footprints, then tap the thief.':`Level ${n}. ${crowd.length} visitors, one thief.`,5);
 }
 function startDuo(){
-  prac=null;  setup('duo',1);phase='ready';hud();
+  prac=daily=null;  setup('duo',1);phase='ready';hud();
   $('rT').textContent=`Player ${duo.thief+1} is the thief`;
   $('rP').textContent=`Player ${2-duo.thief}, close your eyes for 4 seconds. The thief gets an arrow over their head, then it disappears. ${touch?'Thief walks with the pad below. Detective taps a suspect.':'Thief walks with the arrow keys or WASD. Detective clicks a suspect.'} Stand still beside a gem to take it; the detective sees it vanish a moment later, with footprints showing which way you left.`;
   $('ready').hidden=false;$('rGo').hidden=false;$('rGo').focus();
@@ -564,7 +604,9 @@ function finish(w){
   if(phase!='play')return;if(mode=='net')return netOver(w);phase='over';tools();won=mode=='duo'?true:w==mode||(mode=='det'&&w=='det');tEnd=0;stick=null;$('say').hidden=true;
   won?tune([523,659,784,1047]):tune([330,294,247,196],.14,'sawtooth');
   let t,p,b;
-  if(mode=='thief'){
+  if(daily){
+    won=sus<100;logDay(won?'t':'c');const q=save.daily;t=headline(q);p=(won?'':why+' ')+tally(q);b='Share my result';
+  }else if(mode=='thief'){
     const s=NEED-taken;
     if(won){t='Clean getaway';p=left<10?`Out with ${Math.ceil(left)} seconds left.`:`Suspicion peaked low enough. ${Math.ceil(left)} seconds to spare.`;if(sus>70)p='So close. The inspector nearly had you.';else if(left>=10)p=`${NEED} gems, ${Math.ceil(left)} seconds to spare.`;save.thief=Math.max(save.thief,lvl+1);b=`Play level ${lvl+1}`}
     else{t=sus>=100?'Caught!':'Closing time';p=(sus>=100?why+' ':'')+(s==1?'You were one gem short.':`You had ${taken} of ${NEED} gems.`);b='Try again'}
@@ -600,14 +642,15 @@ function hit(b){
   for(let i=0;i<16;i++)bits.push({x:b.x,y:b.y-26,vx:R(-90,90),vy:R(-90,30),t:.6,c:'#fff4e6'});
   hud();tools();if(!lives)finish('thief');else say(lives==1?'Innocent! Last whistle.':`Innocent! ${lives} whistles left.`,2);
 }
-function menu(){leaveNet();prac=null;choose(save.place);dress(save.outfit);$('mPrac').textContent=save.prac?'Practise again':'New here? Practise for 20 seconds';setup('demo');$('menu').hidden=false;hud();
+function menu(){leaveNet();if(daily&&phase=='play')logDay('q');prac=daily=null;dayText();choose(save.place);dress(save.outfit);$('mPrac').classList.toggle('done',save.prac);$('mPrac').textContent=save.prac?'Practise again':'New here? Practise for 20 seconds';setup('demo');$('menu').hidden=false;hud();
   $('sThief').textContent=`Blend in, dodge the torches, take 5 gems. Level ${save.thief}`;$('sDet').textContent=`Spot the one who isn't a bot. 3 whistles. Level ${save.det}`}
 function say(t,s){$('say').textContent=t;$('say').hidden=false;sayT=s}
 function hud(){
-  const d=mode=='demo';$('lvl').textContent=d?'Crowd Thief':prac?'Practice':mode=='duo'?'Two players':mode=='net'?(net.role=='thief'?'Thief':'Detective'):`Level ${lvl}`;
+  const d=mode=='demo';$('lvl').textContent=d?'Crowd Thief':daily?`Daily #${daily.n}`:prac?'Practice':mode=='duo'?'Two players':mode=='net'?(net.role=='thief'?'Thief':'Detective'):`Level ${lvl}`;
   $('gems').hidden=$('quit').hidden=d;$('lives').hidden=d||mode=='thief';$('sus').hidden=mode!='thief';$('time').hidden=!left;
   if(pt&&!d){$('lives').hidden=true;const n=net.mine();$('gems').innerHTML=net.role=='thief'?`<i class="on"></i><b>${n}</b>`:`<b style="font-size:17px">Caught ${n}</b>`;return}
   $('quit').textContent=prac?'Skip':'Menu';if(prac){$('gems').hidden=$('lives').hidden=$('sus').hidden=$('time').hidden=true;return}
+  if(daily){$('gems').innerHTML=`<i class="on"></i><b>${taken}</b>`;return}
   $('gems').innerHTML=[...Array(NEED)].map((_,i)=>`<i class="${i<(phase=='over'||solo()?taken:shown())?'on':''}"></i>`).join('');
   $('lives').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 26 20" class="${i<lives?'on':''}"><path d="M10 4h15v5h-7a8 8 0 1 1-8-5z"/><circle cx="10" cy="12" r="3" fill="#4a0d22"/><path d="M3 0l3 3M10-1v3" stroke="#4a0d22"/></svg>`).join('');
 }
@@ -724,7 +767,7 @@ function dropSeat(q){
 }
 function become(p,q){p.hu=q;q.p=p;Object.assign(p,{turns:0,held:-1,cand:-1,candT:0,lift:0,still:0,legs:[],heist:null});if(q.self)me=p}
 function netStart(){
-  prac=null;  const n=net,big=n.seats.length>2;
+  prac=daily=null;  const n=net,big=n.seats.length>2;
   if(n.big!==big||n.fin){for(const q of n.seats)q.score=q.dets=0;n.fin=false;n.big=big}
   n.det=[...n.seats].reverse().sort((a,b)=>(a.dets||0)-(b.dets||0))[0];n.det.dets=(n.det.dets||0)+1;n.role=n.det===n.self?'det':'thief';n.n++;n.ev=null;n.sig=null;
   pt=big;setup('net',1,n.seats.some(q=>q.port)||!!portrait());
@@ -858,6 +901,7 @@ function tick(dt){
   if(phase=='play')for(const c of cases){if(c.due>0&&(c.due-=dt)<=0){notice(c);if(phase!='play')return}if(c.fake>0&&(c.fake-=dt)<=0&&c.real){c.gem=true;hud()}}
   if(phase=='play')events(dt);
   if(freeze<=0)for(const p of crowd)if(p.act&&(p.act.t+=dt)>ACT)p.act=null;
+  if(daily&&phase=='play')for(const c of cases)if(c.back>0&&(c.back-=dt)<=0){c.gem=c.real=true;c.took=false}
   if(pt&&phase=='play'){for(const c of cases)if(c.back>0&&(c.back-=dt)<=0){c.gem=c.real=true;c.took=false}partyTick(dt)}
   const step=danceAt();
   for(const p of [...crowd]){if(phase=='over')break;
@@ -1146,7 +1190,8 @@ $('mThief').onclick=()=>start('thief',save.thief);$('mDet').onclick=()=>start('d
 $('mDuo').onclick=()=>{duo={thief:0,score:[0,0]};startDuo()};
 $('rGo').onclick=()=>{$('ready').hidden=true;phase='peek';left=4;hud();beep(523)};
 $('mPrac').onclick=practice;
-$('eGo').onclick=()=>{if(prac){prac=null;return start('thief',save.thief)}if(mode=='net')netAgain();else if(mode=='duo'){duo.thief=1-duo.thief;startDuo()}else start(mode,won?lvl+1:lvl)};
+$('mDay').onclick=()=>{$('menu').hidden=true;dayCard()};$('dBack').onclick=()=>menu();$('dGo').onclick=()=>today(save.daily)?share($('dGo'),$('dP')):startDay();
+$('eGo').onclick=()=>{if(daily)return share($('eGo'),$('eP'));if(prac){prac=null;return start('thief',save.thief)}if(mode=='net')netAgain();else if(mode=='duo'){duo.thief=1-duo.thief;startDuo()}else start(mode,won?lvl+1:lvl)};
 $('eRe').onclick=replay;$('eMenu').onclick=$('quit').onclick=menu;
 /* place buttons, in the menu and in the host's room */
 for(const w of document.querySelectorAll('.where:not(.fits)'))for(const k in PLACES){const b=document.createElement('button');b.type='button';b.dataset.p=k;b.textContent=PLACES[k].name;b.onclick=()=>{choose(k,1);if(mode=='demo')setupKeep()};w.append(b)}
@@ -1164,6 +1209,12 @@ const mt=()=>$('mute').textContent=save.mute?'Sound off':save.quiet?'Music off':
 $('mute').onclick=()=>{if(save.mute)save.mute=save.quiet=false;else if(save.quiet)save.mute=true;else save.quiet=true;store();mt();wake()};mt();
 const ro=new ResizeObserver(size);ro.observe($('stage'));
 menu();requestAnimationFrame(frame);
+if(window.CROWD_LIVE&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){
+  let ask=null;const b=$('mApp'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  b.hidden=!ios;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});addEventListener('appinstalled',()=>b.hidden=true);
+  b.onclick=()=>{if(ask){ask.prompt();ask=null;b.hidden=true}else b.textContent='In Safari, tap Share, then Add to Home Screen'};
+}
+if(window.CROWD_LIVE&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 if(window.CROWD_LIVE){const c=(new URLSearchParams(location.search).get('r')||'').toUpperCase();if(/^[A-Z]{4}$/.test(c)){openLobby();$('codeIn').value=c;$('lMake').hidden=true;$('lT').textContent='You are invited';$('lP').textContent='Type your name, then tap Join.';if(save.name)enter(false,c)}}
 }
 </script></body></html>
